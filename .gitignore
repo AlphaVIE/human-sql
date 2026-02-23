@@ -1,0 +1,10 @@
+node_modules/
+
+# Lokale Umgebungsvariablen (enthält DB-Credentials und API-Keys)
+.env
+.env.local
+.env.development
+.env.production
+
+# macOS
+.DS_Store
