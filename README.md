@@ -78,16 +78,19 @@ human-sql works with any OpenAI-compatible API. See [AI Providers](#ai-providers
 human-sql auto-detects your database from your project. Depending on your setup, add one of the following to your `.env`:
 
 **PostgreSQL:**
+
 ```env
 DATABASE_URL=postgresql://user:password@localhost:5432/mydb
 ```
 
 **MySQL:**
+
 ```env
 DATABASE_URL=mysql://user:password@localhost:3306/mydb
 ```
 
 **SQLite:**
+
 ```env
 DATABASE_URL=file:./dev.db
 ```
@@ -102,7 +105,7 @@ DATABASE_URL=file:./dev.db
 const humanSql = require("human-sql");
 
 const { result, generatedCode } = await humanSql(
-  "get all users who placed at least 2 orders, sorted by name"
+  "get all users who placed at least 2 orders, sorted by name",
 );
 
 console.log(generatedCode);
@@ -123,11 +126,13 @@ console.log(result);
 human-sql supports all modern Prisma versions. It reads your `prisma/schema.prisma` automatically and detects the installed version to generate version-appropriate code.
 
 **Install:**
+
 ```bash
 npm install human-sql @prisma/client
 ```
 
 **Usage:**
+
 ```js
 const humanSql = require("human-sql");
 const { PrismaClient } = require("@prisma/client");
@@ -136,7 +141,7 @@ const prisma = new PrismaClient();
 
 const { result, generatedCode } = await humanSql(
   "get all orders from the last 30 days including the user and items",
-  { prismaClient: prisma }
+  { prismaClient: prisma },
 );
 
 console.log(generatedCode);
@@ -150,22 +155,24 @@ await prisma.$disconnect();
 
 **Prisma version compatibility:**
 
-| Version  | Supported | Notes                                                         |
-|----------|-----------|---------------------------------------------------------------|
-| Prisma 5 | ✅        |                                                               |
-| Prisma 6 | ✅        |                                                               |
-| Prisma 7 | ✅        | Version auto-detected, AI prompt adjusted accordingly         |
+| Version  | Supported | Notes                                                 |
+| -------- | --------- | ----------------------------------------------------- |
+| Prisma 5 | ✅        |                                                       |
+| Prisma 6 | ✅        |                                                       |
+| Prisma 7 | ✅        | Version auto-detected, AI prompt adjusted accordingly |
 
 ---
 
 ### With Drizzle ORM
 
 **Install:**
+
 ```bash
 npm install human-sql drizzle-orm pg
 ```
 
 **Usage:**
+
 ```js
 const humanSql = require("human-sql");
 const { db } = require("./lib/db");
@@ -211,7 +218,7 @@ const options: HumanSqlOptions = { prismaClient: prisma };
 
 const { result, generatedCode }: HumanSqlResult = await humanSql(
   "get all users with more than 3 orders",
-  options
+  options,
 );
 ```
 
@@ -232,7 +239,9 @@ app.post("/api/query", async (req, res) => {
   const { query } = req.body;
   if (!query) return res.status(400).json({ error: "query is required" });
   try {
-    const { result, generatedCode } = await humanSql(query, { prismaClient: prisma });
+    const { result, generatedCode } = await humanSql(query, {
+      prismaClient: prisma,
+    });
     res.json({ result, generatedCode });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -254,7 +263,9 @@ import { prisma } from "@/lib/prisma";
 export async function POST(req: Request) {
   const { query } = await req.json();
   try {
-    const { result, generatedCode } = await humanSql(query, { prismaClient: prisma });
+    const { result, generatedCode } = await humanSql(query, {
+      prismaClient: prisma,
+    });
     return Response.json({ result, generatedCode });
   } catch (err: any) {
     return Response.json({ error: err.message }, { status: 500 });
@@ -286,7 +297,7 @@ export default defineEventHandler(async (event) => {
 ```js
 const { generatedCode, result } = await humanSql(
   "delete all users who have never placed an order",
-  { dryRun: true }
+  { dryRun: true },
 );
 
 console.log(generatedCode); // DELETE FROM users WHERE id NOT IN (SELECT DISTINCT user_id FROM orders)
@@ -297,29 +308,29 @@ console.log(result); // null — nothing was executed
 
 ## Options Reference
 
-| Option          | Type            | Default          | Description                                              |
-|-----------------|-----------------|------------------|----------------------------------------------------------|
-| `cwd`           | `string`        | `process.cwd()`  | Working directory used for ORM and `.env` detection      |
-| `prismaClient`  | `PrismaClient`  | —                | Your Prisma client instance (required when using Prisma) |
-| `drizzleClient` | `DrizzleClient` | —                | Your Drizzle client instance (required when using Drizzle) |
-| `drizzleSchema` | `object`        | —                | All your Drizzle table exports (required when using Drizzle) |
-| `schemaPath`    | `string`        | auto             | Manual path to your schema file — overrides auto-detection |
-| `dryRun`        | `boolean`       | `false`          | If `true`, returns generated code without executing      |
-| `forceOrm`      | `object`        | auto             | Fully override ORM auto-detection                        |
+| Option          | Type            | Default         | Description                                                  |
+| --------------- | --------------- | --------------- | ------------------------------------------------------------ |
+| `cwd`           | `string`        | `process.cwd()` | Working directory used for ORM and `.env` detection          |
+| `prismaClient`  | `PrismaClient`  | —               | Your Prisma client instance (required when using Prisma)     |
+| `drizzleClient` | `DrizzleClient` | —               | Your Drizzle client instance (required when using Drizzle)   |
+| `drizzleSchema` | `object`        | —               | All your Drizzle table exports (required when using Drizzle) |
+| `schemaPath`    | `string`        | auto            | Manual path to your schema file — overrides auto-detection   |
+| `dryRun`        | `boolean`       | `false`         | If `true`, returns generated code without executing          |
+| `forceOrm`      | `object`        | auto            | Fully override ORM auto-detection                            |
 
 ---
 
 ## Environment Variables
 
-| Variable             | Required     | Default                       | Description                          |
-|----------------------|--------------|-------------------------------|--------------------------------------|
-| `HUMANSQL_API_KEY`   | ✅           | —                             | API key for your AI provider         |
-| `HUMANSQL_MODEL`     | ❌           | `gpt-4o`                      | Model name to use                    |
-| `HUMANSQL_OPEN_AI_URL` | ❌         | `https://api.openai.com/v1`   | Base URL of the AI API               |
-| `DATABASE_URL`       | ✅*          | —                             | Database connection string           |
-| `POSTGRES_URL`       | ✅*          | —                             | Alternative for PostgreSQL           |
-| `MYSQL_URL`          | ✅*          | —                             | Alternative for MySQL                |
-| `SQLITE_URL`         | ✅*          | —                             | Alternative for SQLite               |
+| Variable               | Required | Default                     | Description                  |
+| ---------------------- | -------- | --------------------------- | ---------------------------- |
+| `HUMANSQL_API_KEY`     | ✅       | —                           | API key for your AI provider |
+| `HUMANSQL_MODEL`       | ❌       | `gpt-4o`                    | Model name to use            |
+| `HUMANSQL_OPEN_AI_URL` | ❌       | `https://api.openai.com/v1` | Base URL of the AI API       |
+| `DATABASE_URL`         | ✅\*     | —                           | Database connection string   |
+| `POSTGRES_URL`         | ✅\*     | —                           | Alternative for PostgreSQL   |
+| `MYSQL_URL`            | ✅\*     | —                           | Alternative for MySQL        |
+| `SQLITE_URL`           | ✅\*     | —                           | Alternative for SQLite       |
 
 \* One database URL is required when not using Prisma or Drizzle.
 
@@ -327,24 +338,26 @@ console.log(result); // null — nothing was executed
 
 ## Supported Databases
 
-| Database   | Raw SQL | Prisma | Drizzle | Required package   |
-|------------|---------|--------|---------|--------------------|
-| PostgreSQL | ✅      | ✅     | ✅      | `pg`               |
-| MySQL      | ✅      | ✅     | ✅      | `mysql2`           |
-| SQLite     | ✅      | ✅     | ✅      | `better-sqlite3`   |
-| MSSQL      | —       | ✅     | —       | —                  |
+| Database   | Raw SQL | Prisma | Drizzle | Required package |
+| ---------- | ------- | ------ | ------- | ---------------- |
+| PostgreSQL | ✅      | ✅     | ✅      | `pg`             |
+| MySQL      | ✅      | ✅     | ✅      | `mysql2`         |
+| SQLite     | ✅      | ✅     | ✅      | `better-sqlite3` |
+| MSSQL      | —       | ✅     | —       | —                |
 
 ---
 
 ## AI Providers
 
 **OpenAI (default):**
+
 ```env
 HUMANSQL_API_KEY=sk-...
 HUMANSQL_MODEL=gpt-4o
 ```
 
 **OpenRouter:**
+
 ```env
 HUMANSQL_API_KEY=sk-or-...
 HUMANSQL_MODEL=deepseek/deepseek-chat
@@ -352,6 +365,7 @@ HUMANSQL_OPEN_AI_URL=https://openrouter.ai/api/v1/chat/completions
 ```
 
 **DeepSeek:**
+
 ```env
 HUMANSQL_API_KEY=sk-...
 HUMANSQL_MODEL=deepseek-chat
@@ -359,6 +373,7 @@ HUMANSQL_OPEN_AI_URL=https://api.deepseek.com/v1
 ```
 
 **Azure OpenAI:**
+
 ```env
 HUMANSQL_API_KEY=your-azure-key
 HUMANSQL_MODEL=gpt-4o
@@ -366,6 +381,7 @@ HUMANSQL_OPEN_AI_URL=https://YOUR_RESOURCE.openai.azure.com/openai/deployments/Y
 ```
 
 **Ollama (local, free):**
+
 ```env
 HUMANSQL_API_KEY=ollama
 HUMANSQL_MODEL=llama3
@@ -408,6 +424,7 @@ Add `HUMANSQL_API_KEY=your-key` to your `.env` file in the project root.
 
 **`No database configuration found`**
 Make sure one of the following exists in your project root:
+
 - `prisma/schema.prisma`
 - `drizzle.config.js`
 - `DATABASE_URL` in `.env`
