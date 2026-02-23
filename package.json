@@ -1,24 +1,70 @@
 {
   "name": "human-sql",
   "version": "1.0.0",
-  "description": "An open-source package to interact with Prisma ORM/Drizzle ORM based databases via human language use.",
+  "description": "Query any SQL database in plain human language — powered by AI. Works with Prisma, Drizzle ORM or raw SQL.",
   "keywords": [
     "sql",
+    "ai",
     "prisma",
-    "prisma",
-    "orm",
     "drizzle",
-    "drizzle",
+    "openai",
+    "natural-language",
+    "database",
     "orm",
-    "natural",
-    "language",
-    "sql"
+    "llm",
+    "query-builder"
   ],
   "license": "MIT",
   "author": "AlphaVIE",
   "type": "commonjs",
   "main": "index.js",
+  "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "lib/",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AlphaVIE/human-sql"
+  },
+  "homepage": "https://github.com/AlphaVIE/human-sql#readme",
+  "bugs": {
+    "url": "https://github.com/AlphaVIE/human-sql/issues"
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "pg": ">=8.0.0"
+  },
+  "peerDependencies": {
+    "@prisma/client": ">=5.0.0",
+    "better-sqlite3": ">=9.0.0",
+    "drizzle-orm": ">=0.30.0",
+    "mysql2": ">=3.0.0",
+    "pg": ">=8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@prisma/client": {
+      "optional": true
+    },
+    "better-sqlite3": {
+      "optional": true
+    },
+    "drizzle-orm": {
+      "optional": true
+    },
+    "mysql2": {
+      "optional": true
+    },
+    "pg": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=18.0.0"
   }
 }
