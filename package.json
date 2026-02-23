@@ -1,0 +1,24 @@
+{
+  "name": "human-sql",
+  "version": "1.0.0",
+  "description": "An open-source package to interact with Prisma ORM/Drizzle ORM based databases via human language use.",
+  "keywords": [
+    "sql",
+    "prisma",
+    "prisma",
+    "orm",
+    "drizzle",
+    "drizzle",
+    "orm",
+    "natural",
+    "language",
+    "sql"
+  ],
+  "license": "MIT",
+  "author": "AlphaVIE",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
